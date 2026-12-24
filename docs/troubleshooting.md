@@ -5,11 +5,57 @@ The best two or three go into the README's "What went wrong" section.
 
 ---
 
-## Title: what broke, in plain words
-**Step:** N
-**Symptom:** the exact error message or behaviour
-**What I checked:** in order, including the dead ends
-**Cause:**
-**Fix:**
-**Prevention:** what would stop it happening again
-**Proof:** screenshot or clip file name
+## The bootstrap script crashed on a "not found" it was supposed to expect
+**Step:** 2
+**Symptom:** Rerunning `bootstrap-state.ps1` stopped at the line that checks whether the storage account already exists:
+`az.cmd : ERROR: (ResourceNotFound) The Resource 'Microsoft.Storage/storageAccounts/stcloudfixtf82571' ... was not found` with `NativeCommandError`.
+**What I checked:** The account really didn't exist. I had deleted the resource group to start clean, so "not found" was the right answer. The script just wasn't letting it through.
+**Cause:** A quirk in Windows PowerShell 5.1. With `$ErrorActionPreference = 'Stop'`, anything a native program writes to stderr becomes a terminating error, even when you redirect it with `2>$null`. So the "does it exist?" check killed the script instead of returning nothing.
+**Fix:** A small helper, `Get-AzOrNull`, switches the error preference to `Continue` for that single call and returns `$null` if `az` fails. Real failures still go through `Invoke-Az`, which stops the script.
+**Prevention:** Keep "is it there?" checks and "do this" commands apart, and test scripts in Windows PowerShell 5.1 as well as PowerShell 7, because they behave differently here.
+**Proof:** _add screenshot_
+
+---
+
+## The script said "ready" but the storage account was never created
+**Step:** 2
+**Symptom:** `terraform init` failed with
+`dial tcp: lookup stcloudfixtf82571.blob.core.windows.net: no such host`.
+**What I checked:** "No such host" means the name doesn't resolve, so the account wasn't there. I scrolled back through the script output and found the real error near the top. The account create had failed, and the script kept going and printed "State storage ready" at the end anyway.
+**Cause:** PowerShell doesn't stop when an external command like `az` fails, even with `$ErrorActionPreference = 'Stop'`. That setting only covers PowerShell's own commands. So one failure turned into a list of follow-on errors (`ParentResourceNotFound`, `argument --scope: expected one argument`) and a false success message. The bash version didn't have this problem because `set -e` stops on any failing command.
+**Fix:** Every `az` and `gh` call now goes through a wrapper that checks `$LASTEXITCODE` and throws on failure, so the script stops at the first error and shows it.
+**Prevention:** Never trust a script's final "done" line. Check the thing exists: `az storage account show`, then `az storage blob list` once `init` has run.
+**Proof:** _add screenshot_
+
+---
+
+## West Europe isn't accepting new customers
+**Step:** 2
+**Symptom:** `(RequestDisallowedByAzure) Resource 'stcloudfixtf82571' was disallowed by Azure: The selected region is currently not accepting new customers.`
+**What I checked:** Not a policy of mine and not a typo. It's a capacity restriction on the subscription. I created the account in the portal and East US was accepted.
+**Cause:** Azure limits which regions some subscription types can create resources in.
+**Fix:** Moved everything to East US: the state account, `location` and `allowed_locations` in both `terraform.tfvars`, and the script defaults. Recorded in ADR 0001.
+**Prevention:** Check the region before writing it into code. A quick `az storage account create` test, or a look at what the subscription allows, takes a minute.
+**Proof:** _add screenshot_
+
+---
+
+## The first push started a deploy that couldn't work yet, and Copilot offered to "fix" it
+**Step:** 1
+**Symptom:** The `deploy` job in `app-ci-cd` failed on `azure/login`: no client ID or tenant ID. GitHub Copilot opened a pull request that made the job skip the Azure steps with a warning when those variables are missing.
+**What I checked:** The variables (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`) are only created by `bootstrap-oidc.ps1` in Step 3. I had pushed the workflows before the identity existed, so the failure was expected.
+**Cause:** Workflows run as soon as they reach `main`, whether or not the cloud side is ready.
+**Fix:** I closed Copilot's pull request without merging. Its change would have turned the run green while deploying nothing. If a variable were deleted or renamed later, every app change would look deployed while nothing reached Azure. A deploy pipeline should fail loudly when it's misconfigured, and mine already did.
+**Prevention:** Bootstrap the identity before pushing workflows, or push the workflows last.
+**Proof:** _add screenshot_
+
+---
+
+## `git push` failed: "src refspec main does not match any"
+**Step:** 1
+**Symptom:** `git push -u origin main` gave `error: src refspec main does not match any`, and `git status` said `On branch master`.
+**What I checked:** The commit was there. The branch just had a different name.
+**Cause:** My Git install still uses `master` as the default branch name for new repos. The workflows, the OIDC federated credential (`ref:refs/heads/main`) and the branch ruleset all expect `main`.
+**Fix:** `git branch -M main`, then `git push -u origin main`.
+**Prevention:** `git config --global init.defaultBranch main`, so new repos start on `main`.
+**Proof:** _add screenshot_
