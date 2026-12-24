@@ -68,13 +68,15 @@ The full log is in [docs/troubleshooting.md](docs/troubleshooting.md). The three
 
 ## Video series
 
+One episode a day, 24 to 28 December 2026, on the CloudFix with Abdoulie A YouTube channel.
+
 | | Episode |
 |---|---|
-| <img src="docs/video/ep0-thumb.jpg" width="240"> | **Intro:** what the platform does, explained so a 10-year-old can follow |
-| <img src="docs/video/ep1-thumb.jpg" width="240"> | **Ep 1 · Where Terraform keeps its memory:** remote state, a closed region, a script that lied |
-| <img src="docs/video/ep2-thumb.jpg" width="240"> | **Ep 2 · No passwords in my pipeline:** OIDC with a managed identity |
-| <img src="docs/video/ep3-thumb.jpg" width="240"> | **Ep 3 · Nobody pushes to production:** the PR pipeline, the approval gate, recovering with `terraform import` |
-| <img src="docs/video/ep4-thumb.jpg" width="240"> | **Ep 4 · I tried to break my cloud:** proving the network, Key Vault and policies |
+| <img src="docs/video/ep0-thumb.jpg" width="240"> | **[Intro](https://youtu.be/-DVCqIz4sSU):** what the platform does, explained so a 10-year-old can follow |
+| <img src="docs/video/ep1-thumb.jpg" width="240"> | **[Ep 1](https://youtu.be/zriGjILTPNM) · Where Terraform keeps its memory:** remote state, a closed region, a script that lied |
+| <img src="docs/video/ep2-thumb.jpg" width="240"> | **[Ep 2](https://youtu.be/e6JIzekmPx4) · No passwords in my pipeline:** OIDC with a managed identity |
+| <img src="docs/video/ep3-thumb.jpg" width="240"> | **[Ep 3](https://youtu.be/dKm36jY8CN8) · Nobody pushes to production:** the PR pipeline, the approval gate, recovering with `terraform import` |
+| <img src="docs/video/ep4-thumb.jpg" width="240"> | **[Ep 4](https://youtu.be/taH-X-jks5k) · I tried to break my cloud:** proving the network, Key Vault and policies |
 
 ## How to deploy
 
