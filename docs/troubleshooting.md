@@ -5,6 +5,19 @@ The best two or three go into the README's "What went wrong" section.
 
 ---
 
+## Cancelled the apply too early: resources in Azure that Terraform didn't know about
+**Step:** 5
+**Symptom:** My first `terraform-apply` run was meant to finish dev and then wait for approval on prod, which I'd cancel to save credit. I cancelled it after about 50 seconds without checking which job was running, and dev was still mid-apply. On the rerun, dev failed with three errors:
+`RoleAssignmentExists: The role assignment already exists`, and two `a resource with the ID "...|diag-to-law" / ".../cloudfix-deny-public-ip" already exists - to be managed via Terraform this resource needs to be imported into the State`.
+**What I checked:** The portal showed the resource group already had the vault, the networks and Log Analytics, so most of the apply had worked. Terraform saves its state as it goes, and the state lock had been released (`az storage blob show ... --query properties.lease.state` said `available`). The rerun's plan said 5 to add, and 3 of those were exactly the resources in the errors.
+**Cause:** When the job was cancelled, Terraform was killed while Azure was still creating three resources. Azure finished them anyway, but Terraform never recorded them in state. On the rerun it tried to create them again, and Azure said they already exist.
+**Fix:** I imported each one into the state from my laptop, so Terraform took ownership without touching them:
+`terraform import module.keyvault.azurerm_role_assignment.deployer_secrets_officer <id>`, the same for the diagnostic setting and the policy assignment. `terraform plan` then showed `2 to add, 0 to change, 0 to destroy`, so nothing would be recreated. I reran the pipeline, rather than applying from the laptop, and dev finished green.
+**Prevention:** Only cancel a run when prod is in *Waiting for review*, never while a job is applying. If a cancelled apply leaves orphans, import them: deleting and recreating would cause downtime in a real environment.
+**Proof:** _add screenshot_
+
+---
+
 ## whoami failed: "No matching federated identity record found"
 **Step:** 3
 **Symptom:** The `whoami` workflow failed on `azure/login` with
