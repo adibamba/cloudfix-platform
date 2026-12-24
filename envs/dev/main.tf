@@ -1,3 +1,4 @@
+# Dev landing zone, deployed through a pull request and GitHub Actions
 locals {
   tags = {
     owner       = var.owner
