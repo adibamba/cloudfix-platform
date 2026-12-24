@@ -75,3 +75,14 @@ module "app" {
   image                      = var.app_image
   tags                       = local.tags
 }
+
+# Deliberately insecure: public network access on a storage account
+resource "azurerm_storage_account" "bad" {
+  name                          = "stcloudfixbad${random_string.suffix.result}"
+  resource_group_name           = azurerm_resource_group.workload.name
+  location                      = var.location
+  account_tier                  = "Standard"
+  account_replication_type      = "LRS"
+  public_network_access_enabled = true
+  tags                          = local.tags
+}
