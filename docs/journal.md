@@ -12,7 +12,7 @@ Each entry answers four questions:
 
 ## 2026-12-24 · Steps 3–6: pipeline identity, local checks, first deployment
 Did: Created the managed identity and its OIDC trust with `bootstrap-oidc.ps1`. The first `whoami` failed because GitHub now puts numeric owner and repo IDs in the token subject for new repos, so I fixed the script to build that format and reran it. Installed pre-commit and tflint, and watched a badly formatted commit get stopped. Turned on the branch ruleset, opened pull request #2, got green checks and plan comments (dev 25 to add, prod 24), and merged. The first apply was cancelled by mistake while dev was still running, which left three resources outside Terraform's state. I imported them, the plan showed only 2 left to add, and the rerun finished dev. Prod waited for approval as designed. Wrote ADRs 0002, 0003 and 0004.
-Proof: _add screenshots: 03-whoami-green.png, 05-plan-comment.png, 06-approval-waiting.png, 06-push-refused.png_
+Proof: [05-dev-apply-green.png](screenshots/05-dev-apply-green.png), [06-approval-waiting.png](screenshots/06-approval-waiting.png); still to add: 03-whoami-green.png, 05-plan-comment.png, 06-push-refused.png
 Learned: An OIDC failure message contains the exact subject GitHub sent, so comparing it with what Azure trusts finds the problem in a minute. Cancelling Terraform mid-apply doesn't roll anything back. Azure keeps finishing what it started, and `terraform import` is how you hand those resources back to Terraform without recreating them.
 Next: The checkov-fail pull request (Stage 6, part B), then Stages 7–9: check the network, Key Vault, policies and budget actually behave as intended.
 
