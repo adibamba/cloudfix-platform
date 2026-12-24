@@ -5,7 +5,7 @@ allowed_locations = ["eastus"]
 owner             = "abdoulie"
 alert_email       = "you@example.com" # change me
 
-pipeline_principal_id = "REPLACE_WITH_PIPELINE_PRINCIPAL_ID" # written by scripts/bootstrap-oidc
+pipeline_principal_id = "133fdc8a-4492-4121-95a4-e87d2ff15d40" # written by scripts/bootstrap-oidc
 
 hub_cidr   = "10.10.0.0/16"
 spoke_cidr = "10.11.0.0/16"

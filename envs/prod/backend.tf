@@ -9,6 +9,3 @@ terraform {
     use_azuread_auth     = true # Entra ID instead of storage keys (shared keys are disabled)
   }
 }
-
-
-
