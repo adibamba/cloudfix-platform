@@ -188,8 +188,11 @@ $ws = az monitor log-analytics workspace show -g rg-cloudfix-dev -n log-cloudfix
 az monitor log-analytics query -w $ws --analytics-query "AzureDiagnostics | where ResourceProvider == 'MICROSOFT.KEYVAULT' | project TimeGenerated, OperationName, ResultType | take 20" -o table
 
 # Policy: these must FAIL with RequestDisallowedByPolicy (allow up to 30 min after assignment)
-az network public-ip create -g rg-cloudfix-dev -n pip-test --sku Standard --tags owner=test
-az network vnet create -g rg-cloudfix-dev -n vnet-test -l eastus --tags owner=test
+az network public-ip create -g rg-cloudfix-dev -n pip-test -l eastus --sku Standard --tags owner=test   # denied: public IP
+az network nsg create -g rg-cloudfix-dev -n nsg-test-region -l westus --tags owner=test                   # denied: wrong region
+az network nsg create -g rg-cloudfix-dev -n nsg-test-notag -l eastus                                      # denied: no owner tag
+az network nsg create -g rg-cloudfix-dev -n nsg-test-ok -l eastus --tags owner=you                        # allowed
+az network nsg delete -g rg-cloudfix-dev -n nsg-test-ok                                                   # clean up (avoid drift)
 
 # Budget (if your subscription type supports budgets)
 az consumption budget list -o table
