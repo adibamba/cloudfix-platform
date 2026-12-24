@@ -1,7 +1,7 @@
 # Non-secret settings for prod. Same code as dev, different values.
 env               = "prod"
-location          = "westeurope"
-allowed_locations = ["westeurope"]
+location          = "eastus"
+allowed_locations = ["eastus"]
 owner             = "abdoulie"
 alert_email       = "you@example.com" # change me
 

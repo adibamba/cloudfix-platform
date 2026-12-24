@@ -1,7 +1,7 @@
 # Non-secret settings for dev. Terraform loads terraform.tfvars automatically.
 env               = "dev"
-location          = "westeurope" # must also be in allowed_locations
-allowed_locations = ["westeurope"]
+location          = "eastus" # must also be in allowed_locations
+allowed_locations = ["eastus"]
 owner             = "abdoulie"
 alert_email       = "you@example.com" # change me
 
