@@ -1,0 +1,6 @@
+CloudFix Platform - Video N - recording notes
+Copy this file to docs/video/vN/notes.txt (raw clips go in docs/video/raw/, which git ignores)
+Format: file | step | what happens on screen | cut / blur at (mm:ss)
+-------------------------------------------------------------------------------------------
+v1-intro-face.mp4 | intro | face cam: the problem in two sentences | -
+v1-step05-pr-plan-comment.mp4 | 5 | PR opened, checks run, plan comment appears | blur subscription id at 00:42

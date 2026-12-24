@@ -1,0 +1,42 @@
+# Step 14: remove an environment to save credit. State storage and the CI identity live outside it and survive.
+name: destroy
+
+on:
+  workflow_dispatch:
+    inputs:
+      env:
+        description: "Environment to destroy"
+        type: choice
+        options: [dev, prod]
+        required: true
+      confirm:
+        description: "Type the environment name again to confirm"
+        required: true
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: terraform-apply # shares the lock with apply: never destroy during an apply
+  cancel-in-progress: false
+
+env:
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  ARM_USE_OIDC: "true"
+
+jobs:
+  destroy:
+    if: inputs.env == inputs.confirm
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.env }} # prod still needs your approval
+    defaults:
+      run:
+        working-directory: envs/${{ inputs.env }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform init -input=false
+      - run: terraform destroy -auto-approve -input=false

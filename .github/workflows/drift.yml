@@ -1,0 +1,59 @@
+# Step 12: every night, compare Azure with the code. If someone changed Azure by hand, open an issue.
+name: drift
+
+on:
+  schedule:
+    - cron: "17 5 * * *" # 05:17 UTC daily (GitHub pauses schedules after 60 days without repo activity)
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+  issues: write
+
+env:
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  ARM_USE_OIDC: "true"
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    environment: dev
+    defaults:
+      run:
+        working-directory: envs/dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false # keep plan's real exit code
+      - run: terraform init -input=false
+      - name: plan with detailed exit code
+        id: plan
+        run: |
+          set +e
+          terraform plan -detailed-exitcode -input=false -no-color -lock=false > drift.txt
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          # 0 = no changes, 1 = error, 2 = Azure differs from the code
+      - name: open an issue on drift
+        if: steps.plan.outputs.code == '2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "The nightly plan found differences between Azure and the code in \`envs/dev\`."
+            echo "Fix: re-run **terraform-apply** to restore the code's state, or change the code in a pull request."
+            echo
+            echo '```'
+            grep -E '^\s*[~+-]|# ' drift.txt | head -n 200
+            echo '```'
+          } > issue.md
+          gh issue create --title "Drift detected in dev ($(date +%F))" --body-file issue.md --label drift || \
+          gh issue create --title "Drift detected in dev ($(date +%F))" --body-file issue.md
+      - name: fail on plan error
+        if: steps.plan.outputs.code == '1'
+        run: |
+          cat drift.txt
+          exit 1

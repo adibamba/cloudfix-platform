@@ -1,0 +1,48 @@
+# Step 6: a merge to main deploys dev at once, then waits for your approval before prod.
+name: terraform-apply
+
+on:
+  push:
+    branches: [main]
+    paths: ["modules/**", "envs/**"]
+  workflow_dispatch: # also used to undo drift: re-apply what the code says
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: terraform-apply # never two applies at the same time
+  cancel-in-progress: false
+
+env:
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  ARM_USE_OIDC: "true"
+
+jobs:
+  dev:
+    runs-on: ubuntu-latest
+    environment: dev # OIDC subject becomes repo:<owner>/<repo>:environment:dev
+    defaults:
+      run:
+        working-directory: envs/dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform init -input=false
+      - run: terraform apply -auto-approve -input=false
+
+  prod:
+    needs: dev
+    runs-on: ubuntu-latest
+    environment: prod # pauses here until a required reviewer approves
+    defaults:
+      run:
+        working-directory: envs/prod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform init -input=false
+      - run: terraform apply -auto-approve -input=false
