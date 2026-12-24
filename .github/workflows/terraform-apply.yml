@@ -24,7 +24,7 @@ env:
 jobs:
   dev:
     runs-on: ubuntu-latest
-    environment: dev # OIDC subject becomes repo:<owner>/<repo>:environment:dev
+    environment: dev # OIDC subject becomes repo:<owner>@<id>/<repo>@<id>:environment:dev
     defaults:
       run:
         working-directory: envs/dev
