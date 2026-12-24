@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Step 3: managed identity for GitHub Actions (OIDC), roles, GitHub variables and environments.
 # Usage (repo root, after `az login` and `gh auth login`):
-#   ./scripts/bootstrap-oidc.sh adibamba/cloudfix-platform stcloudfixtf12345 [westeurope]
+#   ./scripts/bootstrap-oidc.sh adibamba/cloudfix-platform stcloudfixtf12345 [eastus]
 set -euo pipefail
 
-REPO="$1"; STATE_SA="$2"; LOC="${3:-westeurope}"
+REPO="$1"; STATE_SA="$2"; LOC="${3:-eastus}"
 RG="rg-cloudfix-cicd"; ID_NAME="id-github-cloudfix"
 SUB_ID=$(az account show --query id -o tsv)
 TENANT_ID=$(az account show --query tenantId -o tsv)
@@ -14,12 +14,21 @@ az identity create -n "$ID_NAME" -g "$RG" --tags owner=cloudfix >/dev/null
 CLIENT_ID=$(az identity show -n "$ID_NAME" -g "$RG" --query clientId -o tsv)
 PRINCIPAL_ID=$(az identity show -n "$ID_NAME" -g "$RG" --query principalId -o tsv)
 
+# Immutable subject format (repos created after 15 July 2026): repo:owner@ownerId/repo@repoId:...
+OWNER="${REPO%%/*}"; NAME="${REPO#*/}"
+OWNER_ID=$(gh api "repos/$REPO" --jq .owner.id)
+REPO_ID=$(gh api "repos/$REPO" --jq .id)
+PREFIX="repo:${OWNER}@${OWNER_ID}/${NAME}@${REPO_ID}"
+
 for pair in "gh-main:ref:refs/heads/main" "gh-pr:pull_request" \
             "gh-dev:environment:dev" "gh-prod:environment:prod"; do
-  az identity federated-credential create -g "$RG" --identity-name "$ID_NAME" \
-    --name "${pair%%:*}" --issuer https://token.actions.githubusercontent.com \
-    --subject "repo:$REPO:${pair#*:}" --audiences api://AzureADTokenExchange >/dev/null
-  echo "trust  repo:$REPO:${pair#*:}"
+  name="${pair%%:*}"; subject="${PREFIX}:${pair#*:}"
+  verb=create
+  az identity federated-credential show -g "$RG" --identity-name "$ID_NAME" -n "$name" >/dev/null 2>&1 && verb=update
+  az identity federated-credential "$verb" -g "$RG" --identity-name "$ID_NAME" \
+    --name "$name" --issuer https://token.actions.githubusercontent.com \
+    --subject "$subject" --audiences api://AzureADTokenExchange >/dev/null
+  echo "trust  $subject ($verb)"
 done
 
 echo "Waiting 30 s for the identity to replicate..."; sleep 30

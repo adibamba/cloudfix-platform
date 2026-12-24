@@ -5,6 +5,18 @@ The best two or three go into the README's "What went wrong" section.
 
 ---
 
+## whoami failed: "No matching federated identity record found"
+**Step:** 3
+**Symptom:** The `whoami` workflow failed on `azure/login` with
+`AADSTS700213: No matching federated identity record found for presented assertion subject 'repo:adibamba@105631205/cloudfix-platform@1509441487:ref:refs/heads/main'`.
+**What I checked:** I compared the subject in the error with the federated credentials on the identity (`az identity federated-credential list ... --query "[].subject"`). Mine said `repo:adibamba/cloudfix-platform:ref:refs/heads/main`. GitHub was sending the same thing with two numbers added.
+**Cause:** Since July 2026, GitHub uses an "immutable" subject format for new repositories, which adds the owner ID and repo ID: `repo:owner@ownerId/repo@repoId:...`. My repo is new, so it gets the new format. The script still wrote the old name-only one, and Azure needs an exact match.
+**Fix:** The script now looks up both IDs with `gh api repos/adibamba/cloudfix-platform` and builds the subjects in the new format. It updates existing credentials whose subject is wrong instead of skipping them. I reran it and `whoami` went green.
+**Prevention:** When OIDC fails, read the subject in the error message first and compare it character by character with what Azure trusts. The new format is also safer: a repo deleted and recreated with the same name gets a new ID, so it can't reuse my trust.
+**Proof:** _add screenshot_
+
+---
+
 ## The bootstrap script crashed on a "not found" it was supposed to expect
 **Step:** 2
 **Symptom:** Rerunning `bootstrap-state.ps1` stopped at the line that checks whether the storage account already exists:

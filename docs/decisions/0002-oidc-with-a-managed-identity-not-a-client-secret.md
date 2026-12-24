@@ -15,10 +15,12 @@ The pipeline uses OpenID Connect (OIDC) with a user-assigned managed identity, `
 
 On every run, GitHub issues a short-lived signed token that says which repo, branch or environment the run comes from. Azure checks it against four federated credentials and only accepts these exact subjects:
 
-- `repo:adibamba/cloudfix-platform:ref:refs/heads/main` for pushes to main
-- `repo:adibamba/cloudfix-platform:pull_request` for plans on pull requests
-- `repo:adibamba/cloudfix-platform:environment:dev`
-- `repo:adibamba/cloudfix-platform:environment:prod`
+- `repo:adibamba@105631205/cloudfix-platform@1509441487:ref:refs/heads/main` for pushes to main
+- `repo:adibamba@105631205/cloudfix-platform@1509441487:pull_request` for plans on pull requests
+- `repo:adibamba@105631205/cloudfix-platform@1509441487:environment:dev`
+- `repo:adibamba@105631205/cloudfix-platform@1509441487:environment:prod`
+
+The numbers are my GitHub account ID and the repo ID. GitHub has used this "immutable" subject format for new repos since July 2026. IDs never change and are never reused, so if I renamed or deleted the repo, someone else creating a repo with the old name couldn't inherit this trust. I first wrote the credentials in the old name-only format and sign-in failed. See the troubleshooting log.
 
 Anything else, such as a fork, another branch or another repo, is refused.
 
@@ -43,6 +45,6 @@ The `prod` environment requires my approval before a job can use it, so even a v
 
 - There are no Azure credentials in GitHub at all. The Secrets page stays empty apart from the optional Infracost key.
 - Nothing to rotate, and a leaked token is useless after about an hour.
-- Trust depends on exact subject strings. If I rename the branch or the repo, or add a new environment, sign-in fails until I add a matching credential. I hit the branch-name problem early, when my local branch was still called `master`.
+- Trust depends on exact subject strings. Renaming the repo is now safe because the IDs stay the same, but a new branch or environment needs its own credential. I hit the branch-name problem early, when my local branch was still called `master`.
 - The identity is created by a script (`scripts/bootstrap-oidc.ps1`), not by Terraform, for the same chicken-and-egg reason as the state account.
 - In production I'd split it into a read-only identity for plans and a separate one for applies, and narrow the RBAC Administrator role with a condition.

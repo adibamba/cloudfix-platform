@@ -47,20 +47,31 @@ Invoke-Az identity create -n $IdentityName -g $ResourceGroup --tags owner=cloudf
 $clientId = Invoke-Az identity show -n $IdentityName -g $ResourceGroup --query clientId -o tsv
 $principalId = Invoke-Az identity show -n $IdentityName -g $ResourceGroup --query principalId -o tsv
 
-# Which GitHub tokens Azure will accept: one federated credential per "subject"
+# Which GitHub tokens Azure will accept: one federated credential per "subject".
+# Repos created after 15 July 2026 use GitHub's immutable subject format, with the numeric
+# owner and repo IDs added: repo:owner@123/repo@456:... It survives renames and stops
+# a deleted-and-recreated repo with the same name from inheriting this trust.
+$owner, $repoName = $Repo.Split('/')
+$ownerId = Invoke-Gh api "repos/$Repo" --jq .owner.id
+$repoId  = Invoke-Gh api "repos/$Repo" --jq .id
+$prefix  = "repo:$owner@$ownerId/$repoName@$repoId"
 $subjects = [ordered]@{
-  'gh-main' = "repo:${Repo}:ref:refs/heads/main"
-  'gh-pr'   = "repo:${Repo}:pull_request"
-  'gh-dev'  = "repo:${Repo}:environment:dev"
-  'gh-prod' = "repo:${Repo}:environment:prod"
+  'gh-main' = "${prefix}:ref:refs/heads/main"
+  'gh-pr'   = "${prefix}:pull_request"
+  'gh-dev'  = "${prefix}:environment:dev"
+  'gh-prod' = "${prefix}:environment:prod"
 }
-$existing = Invoke-Az identity federated-credential list -g $ResourceGroup --identity-name $IdentityName --query '[].name' -o tsv
+$existing = @{}
+(Invoke-Az identity federated-credential list -g $ResourceGroup --identity-name $IdentityName -o json | ConvertFrom-Json) |
+  ForEach-Object { $existing[$_.name] = $_.subject }
 foreach ($name in $subjects.Keys) {
-  if ($existing -contains $name) { Write-Host "exists $($subjects[$name])"; continue }
-  Invoke-Az identity federated-credential create -g $ResourceGroup --identity-name $IdentityName `
+  $want = $subjects[$name]
+  if ($existing.ContainsKey($name) -and $existing[$name] -eq $want) { Write-Host "exists $want"; continue }
+  $verb = if ($existing.ContainsKey($name)) { 'update' } else { 'create' }
+  Invoke-Az identity federated-credential $verb -g $ResourceGroup --identity-name $IdentityName `
     --name $name --issuer 'https://token.actions.githubusercontent.com' `
-    --subject $subjects[$name] --audiences 'api://AzureADTokenExchange' | Out-Null
-  Write-Host "trust  $($subjects[$name])"
+    --subject $want --audiences 'api://AzureADTokenExchange' | Out-Null
+  Write-Host "trust  $want ($verb)"
 }
 
 Write-Host 'Waiting 30 s for the identity to replicate...'
