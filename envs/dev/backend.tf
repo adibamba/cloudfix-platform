@@ -1,4 +1,4 @@
-﻿# State lives in Azure Storage, created by scripts/bootstrap-state.ps1 (which fills in the account name).
+# State lives in Azure Storage, created by scripts/bootstrap-state.ps1 (which fills in the account name).
 # Locking: Terraform takes a lease on the state blob during plan/apply, so two runs can't collide.
 terraform {
   backend "azurerm" {
@@ -9,4 +9,6 @@ terraform {
     use_azuread_auth     = true # Entra ID instead of storage keys (shared keys are disabled)
   }
 }
+
+
 
