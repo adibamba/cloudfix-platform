@@ -3,7 +3,7 @@ env               = "dev"
 location          = "eastus" # must also be in allowed_locations
 allowed_locations = ["eastus"]
 owner             = "abdoulie"
-alert_email       = "you@example.com" # change me
+alert_email       = "adibamba88@outlook.com" # change me
 
 pipeline_principal_id = "133fdc8a-4492-4121-95a4-e87d2ff15d40" # written by scripts/bootstrap-oidc
 
