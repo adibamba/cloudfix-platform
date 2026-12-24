@@ -5,6 +5,19 @@ The best two or three go into the README's "What went wrong" section.
 
 ---
 
+## Pre-commit hooks failed with a WSL error: two bash.exe files on Windows
+**Step:** 6
+**Symptom:** A commit silently did nothing. Running the hooks by hand showed the three Terraform hooks failing with
+`WSL (10 - Relay) ERROR: CreateProcessCommon:818: execvpe(/bin/bash) failed: No such file or directory`.
+Just before that, in a new terminal, tflint wasn't found at all (`tflint: command not found`).
+**What I checked:** The Terraform hooks are bash scripts. `(Get-Command bash).Source` showed `C:\Windows\System32\bash.exe`, which is the WSL launcher, not Git's bash. I don't have a Linux distribution installed in WSL, so it had nothing to run.
+**Cause:** Windows has two `bash.exe` files: Git for Windows' bash and WSL's. To get tflint found, I'd reloaded the PATH from the system settings. That put `System32` ahead of Git's folder, so the wrong bash ran.
+**Fix:** Put Git's bash first: `$env:Path = "C:\Program Files\Git\bin;" + $env:Path`, and added the same folder to the front of my user PATH so new terminals get it. After that, all hooks passed.
+**Prevention:** When a hook fails strangely on Windows, check which program actually runs with `Get-Command`. The order of the PATH decides which of two programs with the same name wins.
+**Proof:** _add screenshot_
+
+---
+
 ## Cancelled the apply too early: resources in Azure that Terraform didn't know about
 **Step:** 5
 **Symptom:** My first `terraform-apply` run was meant to finish dev and then wait for approval on prod, which I'd cancel to save credit. I cancelled it after about 50 seconds without checking which job was running, and dev was still mid-apply. On the rerun, dev failed with three errors:
