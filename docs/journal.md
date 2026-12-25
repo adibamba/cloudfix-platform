@@ -10,6 +10,12 @@ Each entry answers four questions:
 
 ---
 
+## 2026-12-25 · Steps 13–14: cost on every pull request, then delete and rebuild
+Did: Signed up for Infracost and stored its key as the repo's only real secret (`INFRACOST_API_KEY`). `infracost` wasn't found in the terminal because it was installed after VS Code opened; restarting VS Code fixed it. A demo pull request (log retention 30 to 60 days) got an Infracost comment: 27 resources found, 19 free, 6 priced, and 2 not supported yet (the Container App and its environment). Retention costs depend on log volume, so the fixed cost didn't change. Closed that pull request without merging. Then ran the `destroy` workflow for dev (it asks for the environment name twice). It took 25 minutes, mostly deleting the Container Apps environment, and left only `rg-cloudfix-tfstate` and `rg-cloudfix-cicd`, which the bootstrap scripts made outside Terraform on purpose. Re-ran `terraform-apply`: dev was back in 7 minutes 8 seconds, with prod waiting for approval as usual.
+Proof: [13-infracost.png](screenshots/13-infracost.png); the destroy and rebuild are in episode 7 of the video series
+Learned: `/path/to/code` in the Infracost comment is a placeholder; run `infracost breakdown --path envs/dev` for the real table. A tool that prices most resources is still useful when it can't price all of them, as long as you say which ones it misses. Being able to delete everything and get it back in minutes is what makes it safe to switch dev off when I'm not using it.
+Next: keep dev destroyed when not in use; ideas for later are a private registry with the app's identity and alerts on writes made outside the pipeline identity.
+
 ## 2026-12-25 · Step 12: catching changes made outside the code
 Did: Played the person who "just quickly fixes something" in the portal: added an inbound rule called `manual-change` to `nsg-apps-dev` (TCP 3383 from 10.0.0.0/24, priority 4010). Ran the `drift` workflow by hand instead of waiting for 05:17 UTC. It finished green and opened issue #12, "Drift detected in dev", with the plan showing Terraform would remove the rule. Fixed it the right way by re-running `terraform-apply` on dev (prod cancelled at the approval), checked the rule list showed only `allow-https-in` and `deny-internet-in`, and closed the issue with a comment. Wrote ADR 0009.
 Proof: [12-drift-issue.png](screenshots/12-drift-issue.png)
