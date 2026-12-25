@@ -4,7 +4,7 @@ import os
 
 from fastapi import FastAPI
 
-APP_VERSION = "0.1.0"  # change this in a pull request to watch a new revision go live (Step 11)
+APP_VERSION = "0.2.0"  # change this in a pull request to watch a new revision go live (Step 11)
 
 app = FastAPI(title="CloudFix API", version=APP_VERSION)
 
