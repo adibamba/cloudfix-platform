@@ -12,8 +12,10 @@ An Azure landing zone that can only be changed through code review. Every change
 | 3 · OIDC, no stored secrets | Done |
 | 4–6 · Local checks, PR pipeline, approval gate, scanner and push tests | Done |
 | 7–9 · Network, Key Vault and policy proven | Done |
-| 10–11 · App on Container Apps | In progress |
-| 12–15 · Drift detection, cost comments, teardown and rebuild, publishing | Planned |
+| 10–11 · App on Container Apps, secret from Key Vault | Done |
+| 12–13 · Drift detection, cost on every pull request | Done |
+| 14 · Destroy and rebuild from code (7 min 8 s) | Done |
+| 15 · README, LinkedIn, video series | Done |
 
 ## The problem (lab scenario)
 
@@ -57,6 +59,8 @@ In plain words: the cloud is like a city where companies build their houses. Bui
 | **Insecure code: checkov fails, merge blocked** ![](docs/screenshots/05-merge-blocked.png) | **Direct push to main refused** ![](docs/screenshots/06-push-refused.png) |
 | **Hub and spoke peered** ![](docs/screenshots/07-peering-hub.png) | **Owner of the subscription, still Forbidden by RBAC** ![](docs/screenshots/08-kv-forbidden.png) |
 | **Public IP, wrong region, no tag: all denied by policy** ![](docs/screenshots/09-policy-denied.png) | **Follow the rules and it's allowed** ![](docs/screenshots/09-policy-allowed.png) |
+| **App in Azure reads its Key Vault secret, no password** ![](docs/screenshots/11-info-azure.png) | **A portal change caught as drift** ![](docs/screenshots/12-drift-issue.png) |
+| **A price on every pull request** ![](docs/screenshots/13-infracost.png) | **Rebuilt from code: dev in 7 min 8 s** (destroy took 25 min, mostly the Container Apps environment) |
 
 ## What went wrong and how I fixed it
 
@@ -68,7 +72,7 @@ The full log is in [docs/troubleshooting.md](docs/troubleshooting.md). The three
 
 ## Video series
 
-One episode a day, 24 to 28 December 2026, on the CloudFix with Abdoulie A YouTube channel.
+One episode a day, 24 to 31 December 2026, on the CloudFix with Abdoulie A YouTube channel.
 
 | | Episode |
 |---|---|
@@ -77,6 +81,9 @@ One episode a day, 24 to 28 December 2026, on the CloudFix with Abdoulie A YouTu
 | <img src="docs/video/ep2-thumb.jpg" width="240"> | **[Ep 2](https://youtu.be/e6JIzekmPx4) · No passwords in my pipeline:** OIDC with a managed identity |
 | <img src="docs/video/ep3-thumb.jpg" width="240"> | **[Ep 3](https://youtu.be/dKm36jY8CN8) · Nobody pushes to production:** the PR pipeline, the approval gate, recovering with `terraform import` |
 | <img src="docs/video/ep4-thumb.jpg" width="240"> | **[Ep 4](https://youtu.be/taH-X-jks5k) · I tried to break my cloud:** proving the network, Key Vault and policies |
+| <img src="docs/video/ep5-thumb.jpg" width="240"> | **[Ep 5](https://youtu.be/NljK8eHf8kY) · Shipping my app with no passwords:** Container Apps, Key Vault with a managed identity, a change going live |
+| <img src="docs/video/ep6-thumb.jpg" width="240"> | **[Ep 6](https://youtu.be/GE_ftH_4mJk) · Someone changed my cloud:** drift detection catches a portal change, Infracost on every pull request |
+| <img src="docs/video/ep7-thumb.jpg" width="240"> | **[Ep 7](https://youtu.be/bPHpHdSDBj8) · I deleted everything:** destroy and rebuild from code in 7 minutes 8 seconds |
 
 ## How to deploy
 
