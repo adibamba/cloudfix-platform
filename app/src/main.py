@@ -24,3 +24,5 @@ def info() -> dict:
         "environment": os.getenv("APP_ENV", "local"),
         "secret_loaded": bool(os.getenv("DEMO_API_KEY")),
     }
+
+# first image
