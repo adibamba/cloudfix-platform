@@ -72,7 +72,7 @@ The full log is in [docs/troubleshooting.md](docs/troubleshooting.md). The three
 
 ## Video series
 
-One episode a day, 24 to 31 December 2026, on the CloudFix with Abdoulie A YouTube channel.
+All 8 videos (intro plus 7 episodes) are live on the CloudFix with Abdoulie A YouTube channel: [start with the intro](https://www.youtube.com/watch?v=-DVCqIz4sSU).
 
 | | Episode |
 |---|---|
