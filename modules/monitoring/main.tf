@@ -5,7 +5,7 @@ resource "azurerm_log_analytics_workspace" "law" {
   location            = var.location
   resource_group_name = var.rg_name
   sku                 = "PerGB2018"
-  retention_in_days   = 30
+  retention_in_days   = 60
   daily_quota_gb      = var.daily_quota_gb # ingestion stops for the day when reached: protects the credit
   tags                = var.tags
 }
