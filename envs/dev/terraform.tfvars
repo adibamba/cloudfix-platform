@@ -15,5 +15,5 @@ budget_amount     = 10
 budget_start_date = "2027-01-01T00:00:00Z"
 
 # Step 11: push the first image, then set these two and open a pull request
-deploy_app = false
+deploy_app = true
 app_image  = "ghcr.io/adibamba/cloudfix-api:latest"
